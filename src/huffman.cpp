@@ -28,7 +28,7 @@ void HuffmanEncoder::build_tree(const std:: string& text){
   }
   root=pq.top();
   pq.pop();
-  if(root->left==nullptr||root->right==nullptr)
+  if(root->left==nullptr&&root->right==nullptr)
     table[root->ch]='1';
   else {
     generate_codes(root,"");

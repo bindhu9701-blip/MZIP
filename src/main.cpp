@@ -1,12 +1,16 @@
 #include <iostream>
 #include <string>
+#include <stdexcept>
 #include "bitio.hpp"
 #include "huffman.hpp"
 
 int main(){
+  try{
   std:: string s;
-  std::cin>>s;
-  
+  if(!(std::cin>>s)){
+    std::cout<<"EMPTY STRING\n";
+    return 1;
+  }  
   HuffmanEncoder encoder;
   encoder.build_tree(s);
   std::string encoded_str=encoder.encode(s);
@@ -30,4 +34,9 @@ int main(){
   std::cout<<compressed.size()<<"\n";
 
   return 0;
+  }
+  catch(const std:: exception & e){
+    std::cerr<<"ERROR: "<<e.what()<<"\n";
+    return 1;
+  }
 }

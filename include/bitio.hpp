@@ -7,7 +7,7 @@ class BitWriter{
   public:
     void write_bit(bool bit);
     void write_string(const std::string& bits);
-    std:: vector<uint8_t> get_packed_bits() ;
+    std:: vector<uint8_t> get_packed_bits() const ;
 
   private:
     std:: vector<uint8_t> buffer;

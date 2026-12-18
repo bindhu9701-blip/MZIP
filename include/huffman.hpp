@@ -12,6 +12,7 @@ struct Node{
 
 class HuffmanEncoder{
   public:
+    HuffmanEncoder(const HuffmanEncoder&)=delete;
     void build_tree(const std:: string& text);
     std:: string encode(const std:: string & text) ;
     void delete_Nodes(Node* ptr);

@@ -1,5 +1,5 @@
 #include "bitio.hpp"
-
+#include <stdexcept>
 
 void BitWriter:: write_bit(bool bit){
   if(bit)
@@ -17,10 +17,11 @@ void BitWriter:: write_string(const std:: string& bits){
   }
 }
 
-std:: vector<uint8_t> BitWriter:: get_packed_bits() {
+std:: vector<uint8_t> BitWriter:: get_packed_bits() const{
   if(bit_count>0){
-    buffer.push_back(curr_byte);
-    return buffer;
+    std::vector<uint8_t> buffer2=buffer;
+    buffer2.push_back(curr_byte);
+    return buffer2;
   }
   return buffer;
 }
