@@ -12,16 +12,16 @@ struct Node{
 
 class HuffmanEncoder{
   public:
+    HuffmanEncoder()=default;
     HuffmanEncoder(const HuffmanEncoder&)=delete;
     void build_tree(const std:: string& text);
     std:: string encode(const std:: string & text) ;
-    void delete_Nodes(Node* ptr);
-    Node * get_root() const;
-    ~HuffmanEncoder();
-  private:
+    void generate_codes(); 
+   private:
     Node* root=nullptr;
     std:: unordered_map<char ,std:: string > table;
-    void generate_codes(Node * ptr,const std:: string &s);
+    void compute_lengths(Node * ptr,int len);
+    std:: unordered_map<char,int> code_len_table;
   };
 class HuffmanDecoder{
   public:
