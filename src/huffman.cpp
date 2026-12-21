@@ -2,6 +2,14 @@
 #include <queue>
 #include <vector>
 #include<algorithm>
+#include<stdexcept>
+void delete_Nodes(Node * ptr){
+  if(ptr==nullptr)
+    return;
+  delete_Nodes(ptr->left);
+  delete_Nodes(ptr->right);
+  delete(ptr);
+}
 void HuffmanEncoder::build_tree(const std:: string& text){
   std:: unordered_map<char,int> freq;
   for(int i=0;i<text.size();i++)
@@ -29,11 +37,13 @@ void HuffmanEncoder::build_tree(const std:: string& text){
   root=pq.top();
   pq.pop();
   if(root->left==nullptr&&root->right==nullptr)
-    table[root->ch]='1';
+    code_len_table[root->ch]=1;
   else {
-    generate_codes();
-  }
+    compute_lengths(root,0); 
+    }
+  generate_codes();
 }
+
 void HuffmanEncoder:: compute_lengths(Node* ptr,int code_len){
   if(ptr->left==nullptr&&ptr->right==nullptr)
     code_len_table[ptr->ch]=code_len;
@@ -41,15 +51,15 @@ void HuffmanEncoder:: compute_lengths(Node* ptr,int code_len){
   if(ptr->right) compute_lengths(ptr->right,code_len+1);
   return;
 }
-void HuffmanEncoder:: generate_codes(){
-  compute_lengths(root,0);
+
+std::unordered_map<char,std::string> assign_canonical_codes(const std:: unordered_map<char,int>&code_len_table){
   std::vector<std::pair<int,unsigned char>> lens;
-  for(auto [k,v] : code_len_table){
-    lens.push_back({v,k});
-  }
+  for(auto [k,v] : code_len_table)
+    lens.push_back({v,k}); 
   std::sort(lens.begin(),lens.end());
+  std::unordered_map<char,std::string> table;
   if(lens.empty())
-    return;
+    return table;
   std::string s;
   for(int i=0;i<lens[0].first;i++){
   s.push_back('0');
@@ -69,30 +79,34 @@ void HuffmanEncoder:: generate_codes(){
     }
     table[lens[i].second]=s;
   }
+    return table;
 }
+void  HuffmanEncoder::generate_codes(){
+    table=assign_canonical_codes(code_len_table);
+  }
 std:: string HuffmanEncoder:: encode(const std:: string & txt) {
   std:: string res;
   for(int i=0;i<txt.size();i++)
     res+=table[txt[i]];
   return res;
 }
-HuffmanDecoder:: HuffmanDecoder(Node * tree_root): root(tree_root){}
+HuffmanEncoder:: ~ HuffmanEncoder(){
+  delete_Nodes(root);
+  root=nullptr;
+}
+std:: unordered_map<char,int> HuffmanEncoder:: get_lengths(){
+  return code_len_table;
+}
 std:: string HuffmanDecoder:: decode(const std:: string & bits) const{
   std:: string res;
-  if(root->left==nullptr&&root->right==nullptr){
-    for(int i=0;i<bits.size();i++){
-      res.push_back(root->ch);
-    }
-    return res;
-  }
-  Node * ptr=root;
+    Node * ptr=root;
   for(int i=0;i<bits.size();i++){
     if(bits[i]=='0')
       ptr=ptr->left;
     else
       ptr=ptr->right;
     if(ptr==nullptr){
-      res="";
+      throw std:: invalid_argument("Cannot decode:Invalid string code");
       return res;
     }
     if(ptr->left==nullptr&&ptr->right==nullptr){
@@ -100,5 +114,36 @@ std:: string HuffmanDecoder:: decode(const std:: string & bits) const{
       ptr=root;
     }
   }
+  if(ptr!=root){
+    throw std:: invalid_argument("Cannot decode: Incomplete code\n");
+  }
   return res;
+}
+HuffmanDecoder:: HuffmanDecoder(const std:: unordered_map<char,int> & lengths) {
+  if(lengths.empty()){
+    throw std:: invalid_argument("Cannot decode: lengths map is empty\n");
+  }
+  std:: unordered_map<char,std:: string> codes=assign_canonical_codes(lengths);
+  root=new Node('\0',0);
+  for(auto [k,v]: codes){
+    std:: string s=v;
+    Node* curr=root;
+    for(int j=0;j<s.size();j++){
+      if(s[j]=='0'){
+          if(curr->left==nullptr)
+          curr->left=new Node('\0',0);
+        curr=curr->left;
+      }
+      else{
+        if(curr->right==nullptr)
+          curr->right=new Node ('\0', 0);
+        curr=curr->right;
+      }
+    }
+    curr->ch=k;
+  }
+}
+HuffmanDecoder::~HuffmanDecoder(){
+  delete_Nodes(root);
+root=nullptr;
 }

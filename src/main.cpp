@@ -22,7 +22,7 @@ int main(){
   BitReader reader(compressed,encoded_str.size());
   std:: string unpacked_str=reader.read_bits(encoded_str.size());
 
-  HuffmanDecoder decoder(encoder.get_root());
+   HuffmanDecoder decoder(encoder.get_lengths());
   std:: string decoded=decoder.decode(unpacked_str);
 
   if(unpacked_str==encoded_str&&decoded==s){
