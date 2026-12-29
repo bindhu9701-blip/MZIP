@@ -10,10 +10,10 @@ void delete_Nodes(Node * ptr){
   delete_Nodes(ptr->right);
   delete(ptr);
 }
-void HuffmanEncoder::build_tree(const std:: string& text){
-  std:: unordered_map<char,int> freq;
-  for(int i=0;i<text.size();i++)
-    freq[text[i]]++;
+void HuffmanEncoder::build_tree(const std::vector<uint8_t> & data){
+  std:: unordered_map<uint8_t,int> freq;
+  for(int i=0;i<data.size();i++)
+    freq[data[i]]++;
   if(freq.empty()) return;
   struct compare{
     bool operator()(const Node* a,const Node* b) const{
@@ -52,12 +52,12 @@ void HuffmanEncoder:: compute_lengths(Node* ptr,int code_len){
   return;
 }
 
-std::unordered_map<char,std::string> assign_canonical_codes(const std:: unordered_map<char,int>&code_len_table){
-  std::vector<std::pair<int,unsigned char>> lens;
+std::unordered_map<uint8_t,std::string> assign_canonical_codes(const std:: unordered_map<uint8_t,int>&code_len_table){
+  std::vector<std::pair<int,uint8_t>> lens;
   for(auto [k,v] : code_len_table)
     lens.push_back({v,k}); 
   std::sort(lens.begin(),lens.end());
-  std::unordered_map<char,std::string> table;
+  std::unordered_map<uint8_t,std::string> table;
   if(lens.empty())
     return table;
   std::string s;
@@ -84,21 +84,21 @@ std::unordered_map<char,std::string> assign_canonical_codes(const std:: unordere
 void  HuffmanEncoder::generate_codes(){
     table=assign_canonical_codes(code_len_table);
   }
-std:: string HuffmanEncoder:: encode(const std:: string & txt) {
+std:: string HuffmanEncoder:: encode(const std:: vector<uint8_t> data) {
   std:: string res;
-  for(int i=0;i<txt.size();i++)
-    res+=table[txt[i]];
+  for(int i=0;i<data.size();i++)
+    res+=table[data[i]];
   return res;
 }
 HuffmanEncoder:: ~ HuffmanEncoder(){
   delete_Nodes(root);
   root=nullptr;
 }
-std:: unordered_map<char,int> HuffmanEncoder:: get_lengths(){
+std:: unordered_map<uint8_t,int> HuffmanEncoder:: get_lengths(){
   return code_len_table;
 }
-std:: string HuffmanDecoder:: decode(const std:: string & bits) const{
-  std:: string res;
+std:: vector<uint8_t> HuffmanDecoder:: decode(const std:: string & bits) const{
+  std:: vector<uint8_t> res;
     Node * ptr=root;
   for(int i=0;i<bits.size();i++){
     if(bits[i]=='0')
@@ -119,24 +119,24 @@ std:: string HuffmanDecoder:: decode(const std:: string & bits) const{
   }
   return res;
 }
-HuffmanDecoder:: HuffmanDecoder(const std:: unordered_map<char,int> & lengths) {
+HuffmanDecoder:: HuffmanDecoder(const std:: unordered_map<uint8_t,int> & lengths) {
   if(lengths.empty()){
     throw std:: invalid_argument("Cannot decode: lengths map is empty\n");
   }
-  std:: unordered_map<char,std:: string> codes=assign_canonical_codes(lengths);
-  root=new Node('\0',0);
+  std:: unordered_map<uint8_t,std:: string> codes=assign_canonical_codes(lengths);
+  root=new Node(0,0);
   for(auto [k,v]: codes){
     std:: string s=v;
     Node* curr=root;
     for(int j=0;j<s.size();j++){
       if(s[j]=='0'){
           if(curr->left==nullptr)
-          curr->left=new Node('\0',0);
+          curr->left=new Node(0,0);
         curr=curr->left;
       }
       else{
         if(curr->right==nullptr)
-          curr->right=new Node ('\0', 0);
+          curr->right=new Node (0, 0);
         curr=curr->right;
       }
     }
